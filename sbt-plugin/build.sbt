@@ -48,7 +48,7 @@ val `sbt-github-dependency-submission` = project
       case _      => Seq("-Wunused:imports")
     }),
     libraryDependencies ++= Seq(
-      "com.eed3si9n" %% "gigahorse-asynchttpclient" % "0.9.8",
+      "com.eed3si9n" %% "gigahorse-asynchttpclient" % "0.9.9",
       "org.scalameta" %% "munit" % "1.3.6" % Test
     ),
     buildInfoKeys := Seq[BuildInfoKey](name, version, homepage),
