@@ -49,7 +49,7 @@ val `sbt-github-dependency-submission` = project
     }),
     libraryDependencies ++= Seq(
       "com.eed3si9n" %% "gigahorse-asynchttpclient" % "0.9.9",
-      "org.scalameta" %% "munit" % "1.3.6" % Test
+      "org.scalameta" %% "munit" % "1.3.7" % Test
     ),
     buildInfoKeys := Seq[BuildInfoKey](name, version, homepage),
     buildInfoPackage := "ch.epfl.scala",
