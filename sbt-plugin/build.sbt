@@ -7,12 +7,12 @@ def isCI = System.getenv("CI") != null
 inThisBuild(
   Seq(
     organization := "ch.epfl.scala",
-    homepage := Some(url("https://github.com/scalacenter/sbt-dependency-submission")),
+    homepage := Some(uri("https://github.com/scalacenter/sbt-dependency-submission")),
     onLoadMessage := s"Welcome to sbt-github-dependency-submission ${version.value}",
-    licenses := List("Apache-2.0" -> url("http://www.apache.org/licenses/LICENSE-2.0")),
+    licenses := List("Apache-2.0" -> uri("http://www.apache.org/licenses/LICENSE-2.0")),
     developers := Developers.all,
     version ~= { dynVer =>
-      if (isRelease) dynVer
+      if (isRelease()) dynVer
       else "3.2.3-SNAPSHOT" // only for local publishing
     },
     // Scalafix settings
@@ -57,6 +57,14 @@ val `sbt-github-dependency-submission` = project
     scriptedSbt := (if (scalaBinaryVersion.value == "2.12") "1.13.1" else "2.1.0"),
     scriptedLaunchOpts += s"-Dplugin.version=${version.value}",
     scriptedBufferLog := false,
+    // By default sbt-contraband adds the sjson-new version of the sbt that runs this build (sbt 2),
+    // which is not binary compatible with the one provided by sbt 1 at runtime
+    contrabandSjsonNewVersion := {
+      scalaBinaryVersion.value match {
+        case "2.12" => "0.10.1"
+        case _      => contrabandSjsonNewVersion.value
+      }
+    },
     Compile / generateContrabands / contrabandFormatsForType := ContrabandConfig.getFormats,
     scriptedDependencies :=
       publishLocal.value

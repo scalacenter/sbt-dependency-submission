@@ -17,6 +17,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: coursier/setup-action@v3.1.1
         with:
+          jvm: temurin:17
           apps: scalafmt sbt
       - run: scalafmt --test
       - run: sbt 'scalafixAll -test'
@@ -26,9 +27,9 @@ jobs:
       matrix:
         include:
         - os: ubuntu-latest
-          jvm: '8'
+          jvm: '17'
         - os: windows-latest
-          jvm: '11'
+          jvm: '17'
         - os: macOS-latest
           jvm: '17'
         - os: ubuntu-latest
@@ -55,9 +56,8 @@ jobs:
     - uses: sbt/setup-sbt@v1
     - run: sbt test
     - run: sbt "scripted dependency-manifest/* generate-snapshot/*"
-    - run: sbt ++3.x "scripted dependency-manifest/* generate-snapshot/generate-snapshot"
-      if: ${{ matrix.jvm != 8 && matrix.jvm != 11 }}
-    - run: sbt "scripted submit-snapshot/*"
+    - run: sbt "++3.x; scripted dependency-manifest/* generate-snapshot/generate-snapshot"
+    - run: sbt "++2.12.x; scripted submit-snapshot/*"
       if: github.event_name == 'push' || github.event.pull_request.head.repo.owner.login == 'scalacenter'
   
   test-action:
@@ -66,11 +66,11 @@ jobs:
       matrix:
         include:
         - os: ubuntu-latest
-          jvm: '11'
+          jvm: '17'
         - os: macOS-latest
           jvm: '17'
         - os: windows-latest
-          jvm: '8'
+          jvm: '17'
         os: [ubuntu-latest, macOS-latest, windows-latest]
       fail-fast: false
     name: Test Github action on ${{ matrix.os }}
@@ -85,7 +85,10 @@ jobs:
         java-version: ${{ matrix.jvm }}
         cache: 'sbt'
     - uses: sbt/setup-sbt@v1
-    - run: sbt publishLocal
+    - run: sbt +publishLocal
+      working-directory: sbt-plugin
+    # stop the sbt server, so that the action starts a new one with its own environment and plugin
+    - run: sbt shutdown
       working-directory: sbt-plugin
     - run: npm version
     - run: npm install
